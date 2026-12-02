@@ -618,6 +618,22 @@ module AnnotateRb # rubocop:disable Metrics/ModuleLength
       it "sets with_column_comments to true" do
         expect(result).to include(position_of_column_comment: :rightmost_column)
       end
+
+      context "when the value is missing" do
+        let(:args) { [option] }
+
+        it "raises a missing argument error" do
+          expect { result }.to raise_error(OptionParser::MissingArgument)
+        end
+      end
+
+      context "when the value is not supported" do
+        let(:values) { "leftmost_column" }
+
+        it "raises an invalid argument error" do
+          expect { result }.to raise_error(OptionParser::InvalidArgument)
+        end
+      end
     end
 
     describe "--enum-default-format" do
@@ -626,6 +642,22 @@ module AnnotateRb # rubocop:disable Metrics/ModuleLength
 
       it "sets enum_default_format to the symbolized value" do
         expect(result).to include(enum_default_format: :both)
+      end
+
+      context "when the value is missing" do
+        let(:args) { [option] }
+
+        it "raises a missing argument error" do
+          expect { result }.to raise_error(OptionParser::MissingArgument)
+        end
+      end
+
+      context "when the value is not supported" do
+        let(:args) { [option, "labels"] }
+
+        it "raises an invalid argument error" do
+          expect { result }.to raise_error(OptionParser::InvalidArgument)
+        end
       end
     end
 

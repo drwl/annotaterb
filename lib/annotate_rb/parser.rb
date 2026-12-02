@@ -28,6 +28,8 @@ module AnnotateRb
     FILE_TYPE_POSITIONS = %w[position_in_class position_in_factory position_in_fixture position_in_test position_in_routes position_in_serializer].freeze
     EXCLUSION_LIST = %w[tests fixtures factories serializers].freeze
     FORMAT_TYPES = %w[bare rdoc yard markdown].freeze
+    COLUMN_COMMENT_POSITIONS = %w[with_name rightmost_column].freeze
+    ENUM_DEFAULT_FORMATS = %w[label raw both].freeze
 
     COMMAND_MAP = {
       "models" => :models,
@@ -263,12 +265,14 @@ module AnnotateRb
         @options[:with_column_comments] = false
       end
 
-      option_parser.on("--position-of-column-comment [with_name|rightmost_column]",
+      option_parser.on("--position-of-column-comment with_name|rightmost_column",
+        COLUMN_COMMENT_POSITIONS,
         "set the position, in the annotation block, of the column comment") do |value|
         @options[:position_of_column_comment] = value.to_sym
       end
 
-      option_parser.on("--enum-default-format [label|raw|both]",
+      option_parser.on("--enum-default-format label|raw|both",
+        ENUM_DEFAULT_FORMATS,
         "set how defaults of enum backed columns are shown") do |value|
         @options[:enum_default_format] = value.to_sym
       end
