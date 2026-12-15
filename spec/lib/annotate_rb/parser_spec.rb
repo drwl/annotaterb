@@ -315,6 +315,14 @@ module AnnotateRb # rubocop:disable Metrics/ModuleLength
       end
     end
 
+    describe "--show-collation" do
+      let(:args) { ["--show-collation"] }
+
+      it "sets show_collation to true" do
+        expect(result).to include(show_collation: true)
+      end
+    end
+
     describe "--model-dir" do
       let(:option) { "--model-dir" }
       let(:set_value) { "some_dir/" }

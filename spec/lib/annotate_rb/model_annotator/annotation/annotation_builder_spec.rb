@@ -199,6 +199,68 @@ RSpec.describe AnnotateRb::ModelAnnotator::Annotation::AnnotationBuilder do
       end
     end
 
+    context "integration test with collation" do
+      let(:klass) do
+        columns = [
+          mock_column("id", :integer, collation: nil),
+          mock_column("name", :string, limit: 255, collation: "utf8mb3_unicode_ci")
+        ]
+
+        mock_class_with_custom_connection(:makers, :id, columns, mock_connection([], [], []))
+      end
+
+      let(:options) { AnnotateRb::Options.new({show_collation: true}) }
+
+      let(:expected_result) do
+        <<~EOS
+          # == Schema Information
+          #
+          # Table name: makers
+          #
+          #  id   :integer          not null, primary key
+          #  name :string(255)      not null, collation(utf8mb3_unicode_ci)
+          #
+        EOS
+      end
+
+      it "includes the collation in the column attributes" do
+        is_expected.to eq expected_result
+      end
+    end
+
+    context "integration test with collation in markdown format" do
+      let(:klass) do
+        columns = [
+          mock_column("id", :integer, collation: nil),
+          mock_column("name", :string, limit: 255, collation: "utf8mb3_unicode_ci")
+        ]
+
+        mock_class_with_custom_connection(:makers, :id, columns, mock_connection([], [], []))
+      end
+
+      let(:options) { AnnotateRb::Options.new({show_collation: true, format_markdown: true}) }
+
+      let(:expected_result) do
+        <<~EOS
+          # ## Schema Information
+          #
+          # Table name: `makers`
+          #
+          # ### Columns
+          #
+          # Name        | Type               | Attributes
+          # ----------- | ------------------ | ---------------------------
+          # **`id`**    | `integer`          | `not null, primary key`
+          # **`name`**  | `string(255)`      | `not null, collation(utf8mb3_unicode_ci)`
+          #
+        EOS
+      end
+
+      it "includes the collation in the column attributes" do
+        is_expected.to eq expected_result
+      end
+    end
+
     context "with primary key and using globalize gem" do
       let :options do
         AnnotateRb::Options.new({})

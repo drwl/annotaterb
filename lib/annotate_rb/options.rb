@@ -48,6 +48,7 @@ module AnnotateRb
       include_version: false, # ModelAnnotator
       show_complete_foreign_keys: false, # ModelAnnotator
       show_check_constraints: false, # ModelAnnotator
+      show_collation: false, # ModelAnnotator
       show_unique_constraints: false, # ModelAnnotator
       show_exclusion_constraints: false, # ModelAnnotator
       show_enums: false, # ModelAnnotator
@@ -128,6 +129,7 @@ module AnnotateRb
       :include_version,
       :load_columns_from_schema,
       :show_check_constraints,
+      :show_collation,
       :show_unique_constraints,
       :show_exclusion_constraints,
       :show_enums,
