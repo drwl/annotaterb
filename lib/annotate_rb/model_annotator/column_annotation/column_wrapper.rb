@@ -94,7 +94,7 @@ module AnnotateRb
         end
 
         def collation
-          @column.collation if @column.respond_to?(:collation)
+          @column.collation
         end
 
         def default_function

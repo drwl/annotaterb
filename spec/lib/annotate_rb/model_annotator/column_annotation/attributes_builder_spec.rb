@@ -267,14 +267,6 @@ RSpec.describe AnnotateRb::ModelAnnotator::ColumnAnnotation::AttributesBuilder d
       it { is_expected.to match_array(expected_result) }
     end
 
-    context "when the show_collation option is true and the column does not respond to collation" do
-      let(:column) { mock_column("name", :string) }
-      let(:options) { AnnotateRb::Options.new({show_collation: true}) }
-      let(:expected_result) { ["not null"] }
-
-      it { is_expected.to match_array(expected_result) }
-    end
-
     context "column defaults in sqlite" do
       # Mocked representations when using the sqlite adapter
       context "with an integer default value of 0" do
