@@ -207,6 +207,11 @@ module AnnotateRb
         @options[:show_check_constraints] = true
       end
 
+      option_parser.on("--show-collation",
+        "Show the column's collation in the annotation") do
+        @options[:show_collation] = true
+      end
+
       option_parser.on("--show-unique-constraints",
         "List the table's unique constraints in the annotation") do
         @options[:show_unique_constraints] = true

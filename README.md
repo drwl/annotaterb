@@ -147,6 +147,7 @@ Annotate model options:
     -i, --show-indexes               List the table's database indexes in the annotation
     -s, --simple-indexes             Concat the column's related indexes in the annotation
     -c, --show-check-constraints     List the table's check constraints in the annotation
+        --show-collation             Show the column's collation in the annotation
         --hide-limit-column-types VALUES
                                      don't show limit for given column types, separated by commas (i.e., `integer,boolean,text`)
         --hide-default-column-types VALUES
@@ -270,6 +271,7 @@ Keys use snake_case and match the gem defaults in `AnnotateRb::Options`. CLI fla
 | `show_indexes_include` | `false` | Include `INCLUDE` columns on indexes. |
 | `simple_indexes` | `false` | Concat related indexes onto each column line. |
 | `show_check_constraints` | `false` | List check constraints. |
+| `show_collation` | `false` | Show column collations (e.g. `collation(utf8mb4_bin)`). |
 | `show_unique_constraints` | `false` | List unique constraints. |
 | `show_exclusion_constraints` | `false` | List exclusion constraints. |
 | `show_enums` | `false` | Show PostgreSQL enum types. |

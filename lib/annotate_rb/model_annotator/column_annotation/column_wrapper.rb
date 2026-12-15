@@ -93,6 +93,10 @@ module AnnotateRb
           @column.respond_to?(:virtual?) && @column.virtual?
         end
 
+        def collation
+          @column.collation if @column.respond_to?(:collation)
+        end
+
         def default_function
           @column.default_function
         end
