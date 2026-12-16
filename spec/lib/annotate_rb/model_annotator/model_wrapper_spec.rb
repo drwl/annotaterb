@@ -60,6 +60,27 @@ RSpec.describe AnnotateRb::ModelAnnotator::ModelWrapper do
       end
     end
 
+    context "when a column is missing from `column_defaults` (e.g. an ignored column)" do
+      let(:klass) do
+        mock_class(:users, :id, [id_column, count_column, name_column, archived_column])
+      end
+      let(:archived_column) { mock_column("archived", :boolean, default: false) }
+
+      before do
+        allow(klass).to receive(:column_defaults).and_return(
+          "id" => nil, "count" => 0, "name" => "guest"
+        )
+      end
+
+      it "falls back to the DB schema default" do
+        expect(subject["archived"]).to eq(false)
+      end
+
+      it "keeps the defaults of the other columns" do
+        is_expected.to include("id" => nil, "count" => 0, "name" => "guest")
+      end
+    end
+
     context "when a column is backed by an enum" do
       subject { described_class.new(klass, AnnotateRb::Options.from(options)).column_defaults }
 
