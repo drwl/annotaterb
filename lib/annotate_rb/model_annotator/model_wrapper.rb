@@ -234,7 +234,7 @@ module AnnotateRb
           :created_at,
           :updated_at,
           :locale,
-          @klass.name.foreign_key.to_sym
+          *Array(translation_foreign_key).map(&:to_sym)
         ]
       end
 
@@ -284,6 +284,14 @@ module AnnotateRb
       end
 
       private
+
+      # Globalize keeps the foreign key in `translation_options`. Models that define `translation_class`
+      # themselves may not have it, so fall back to the class name.
+      def translation_foreign_key
+        translation_options = @klass.translation_options if @klass.respond_to?(:translation_options)
+
+        (translation_options && translation_options[:foreign_key]) || @klass.name.foreign_key
+      end
 
       # `attribute :foo, default: X` replaces the raw default Rails read from
       # the DB column, so comparing the two raw values detects the override.
