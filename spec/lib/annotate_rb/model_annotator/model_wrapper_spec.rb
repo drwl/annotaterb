@@ -25,6 +25,57 @@ RSpec.describe AnnotateRb::ModelAnnotator::ModelWrapper do
         is_expected.to contain_exactly(name_column)
       end
     end
+
+    context "when the model is translated with globalize" do
+      let(:options) { AnnotateRb::Options.new({}) }
+      let(:klass) do
+        mock_class(:posts, :id, [id_column]).tap do |mock_klass|
+          allow(mock_klass).to receive_messages(
+            name: "SponsoredPost",
+            translation_class: double("SponsoredPost::Translation", columns: translation_columns),
+            translation_options: {foreign_key: foreign_key}
+          )
+        end
+      end
+      let(:title_column) { mock_column("title", :string) }
+
+      context "when the foreign key does not match the class name, e.g. for an STI subclass" do
+        let(:foreign_key) { "post_id" }
+        let(:translation_columns) { [mock_column("post_id", :integer), mock_column("locale", :string), title_column] }
+
+        it "adds the translated columns without the foreign key" do
+          is_expected.to contain_exactly(id_column, title_column)
+        end
+      end
+
+      context "when the foreign key is composite" do
+        let(:foreign_key) { [:tenant_id, :post_id] }
+        let(:translation_columns) do
+          [mock_column("tenant_id", :integer), mock_column("post_id", :integer), mock_column("locale", :string), title_column]
+        end
+
+        it "adds the translated columns without any of the foreign key columns" do
+          is_expected.to contain_exactly(id_column, title_column)
+        end
+      end
+    end
+
+    context "when the model defines translation_class without globalize" do
+      let(:options) { AnnotateRb::Options.new({}) }
+      let(:klass) do
+        mock_class(:posts, :id, [id_column]).tap do |mock_klass|
+          allow(mock_klass).to receive_messages(
+            name: "Post",
+            translation_class: double("Post::Translation", columns: [mock_column("post_id", :integer), title_column])
+          )
+        end
+      end
+      let(:title_column) { mock_column("title", :string) }
+
+      it "adds the translated columns without the foreign key derived from the class name" do
+        is_expected.to contain_exactly(id_column, title_column)
+      end
+    end
   end
 
   describe "#column_defaults" do
