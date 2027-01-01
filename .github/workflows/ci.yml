@@ -134,19 +134,12 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
-      - name: Configure Bundler
-        run: bundle config set path 'vendor/bundle'
-        working-directory: spec/dummyapp
-
-      - name: Cache dummyapp dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Install dummyapp dependencies
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
         with:
-          path: spec/dummyapp/vendor/bundle
-          key: dummyapp-${{ runner.os }}-ruby${{ matrix.ruby }}-${{ matrix.adapter }}-rails${{ matrix.rails }}-${{ hashFiles('spec/dummyapp/Gemfile', 'annotaterb.gemspec') }}
-
-      - name: Install dummyapp dependencies (${{ matrix.adapter }}, Rails ${{ matrix.rails }})
-        run: bundle install
-        working-directory: spec/dummyapp
+          ruby-version: ${{ matrix.ruby }}
+          working-directory: spec/dummyapp
+          bundler-cache: true
 
       - name: Run dummyapp migrations (${{ matrix.adapter }}, Rails ${{ matrix.rails }})
         run: bin/rails db:create
