@@ -81,13 +81,24 @@ module AnnotateRb
       # from `column_defaults` and only substitute the DB schema value for
       # attributes whose raw default was replaced.
       def column_defaults
-        @column_defaults ||= @klass.column_defaults.each_with_object({}) do |(name, value), result|
-          column = @klass.columns_hash[name]
-          result[name] = if attribute_default_overridden?(name, column)
-            schema_default_with_enum_label(name, column)
-          else
-            enum_default(name, column, value)
+        @column_defaults ||= begin
+          defaults = @klass.column_defaults.each_with_object({}) do |(name, value), result|
+            column = @klass.columns_hash[name]
+            result[name] = if attribute_default_overridden?(name, column)
+              schema_default_with_enum_label(name, column)
+            else
+              enum_default(name, column, value)
+            end
           end
+
+          # Active Record leaves ignored columns out of `column_defaults`. When
+          # columns are loaded from the schema they are still annotated, so fall
+          # back to the schema default for them.
+          raw_columns.each do |column|
+            defaults[column.name] = schema_default_for(column) unless defaults.key?(column.name)
+          end
+
+          defaults
         end
       end
 
