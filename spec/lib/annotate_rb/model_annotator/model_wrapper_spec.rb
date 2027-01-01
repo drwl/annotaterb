@@ -228,6 +228,16 @@ RSpec.describe AnnotateRb::ModelAnnotator::ModelWrapper do
       end
     end
 
+    context "when `column_defaults` omits a column, such as an ignored column" do
+      before do
+        allow(klass).to receive(:column_defaults).and_return("id" => nil, "count" => 0)
+      end
+
+      it "falls back to the DB schema default for that column" do
+        expect(subject["name"]).to eq("guest")
+      end
+    end
+
     context "when a column has a default function" do
       let(:name_column) do
         mock_column("name", :string, default: "gen_random_uuid()", default_function: "gen_random_uuid()")
