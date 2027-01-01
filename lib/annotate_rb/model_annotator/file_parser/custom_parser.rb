@@ -145,8 +145,9 @@ module AnnotateRb
         # end
         # ```
         def on_call(receiver, operator, message)
-          # We only want to add the parsed line if the beginning of the Ruby
-          if @block_starts.empty?
+          # We only want to add the parsed line if the beginning of the Ruby, or if it
+          # defines factories, because those can come after a `require`
+          if @block_starts.empty? || message == "define"
             add_event(__method__, receiver, lineno)
             @block_starts << [receiver, lineno]
           end

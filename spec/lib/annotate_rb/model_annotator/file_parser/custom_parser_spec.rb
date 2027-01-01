@@ -228,6 +228,29 @@ RSpec.describe AnnotateRb::ModelAnnotator::FileParser::CustomParser do
       end
     end
 
+    context "when using FactoryBot factories after a require" do
+      let(:input) do
+        <<~FILE
+          require_relative "support/helper"
+
+          FactoryBot.define do
+            factory :user do
+              admin { false }
+            end
+          end
+        FILE
+      end
+      let(:expected_comments) { [] }
+      let(:expected_starts) {
+        [["require_relative", 0], ["FactoryBot", 2], ["factory", 3], ["admin", 4], ["FactoryBot", 6]]
+      }
+      let(:expected_ends) { [["admin", 4], ["end", 5], ["factory", 5], ["end", 6]] }
+
+      it "parses correctly" do
+        check_it_parses_correctly
+      end
+    end
+
     context "when using FactoryBot factories alias" do
       let(:input) do
         <<~FILE

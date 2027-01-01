@@ -441,6 +441,44 @@ RSpec.describe AnnotateRb::ModelAnnotator::AnnotatedFile::Generator do
       end
     end
 
+    context 'when position is "before" for a FactoryBot factory after a require' do
+      let(:options) { AnnotateRb::Options.new({position_in_class: "before"}) }
+
+      let(:file_content) do
+        <<~FILE
+          require_relative "support/helper"
+
+          FactoryBot.define do
+            factory :user do
+              admin { false }
+            end
+          end
+        FILE
+      end
+
+      let(:expected_content) do
+        <<~CONTENT
+          require_relative "support/helper"
+
+          # == Schema Information
+          #
+          # Table name: users
+          #
+          #  id                     :bigint           not null, primary key
+          #
+          FactoryBot.define do
+            factory :user do
+              admin { false }
+            end
+          end
+        CONTENT
+      end
+
+      it "returns the annotated file content" do
+        is_expected.to eq(expected_content)
+      end
+    end
+
     context 'when position is "after" for a FactoryBot factory' do
       let(:options) { AnnotateRb::Options.new({position_in_class: "after"}) }
 
