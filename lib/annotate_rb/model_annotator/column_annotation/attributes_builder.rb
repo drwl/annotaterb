@@ -34,6 +34,10 @@ module AnnotateRb
             attrs << "not null"
           end
 
+          if @options[:show_collation] && @column.collation.present?
+            attrs << "collation(#{@column.collation})"
+          end
+
           if @is_primary_key
             attrs << "primary key"
           end

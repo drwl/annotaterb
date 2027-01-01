@@ -243,6 +243,30 @@ RSpec.describe AnnotateRb::ModelAnnotator::ColumnAnnotation::AttributesBuilder d
       it { is_expected.to match_array(expected_result) }
     end
 
+    context "when the show_collation option is false with a collated column" do
+      let(:column) { mock_column("name", :string, collation: "utf8mb4_bin") }
+      let(:options) { AnnotateRb::Options.new({show_collation: false}) }
+      let(:expected_result) { ["not null"] }
+
+      it { is_expected.to match_array(expected_result) }
+    end
+
+    context "when the show_collation option is true with a collated column" do
+      let(:column) { mock_column("name", :string, collation: "utf8mb3_unicode_ci") }
+      let(:options) { AnnotateRb::Options.new({show_collation: true}) }
+      let(:expected_result) { ["not null", "collation(utf8mb3_unicode_ci)"] }
+
+      it { is_expected.to eq(expected_result) }
+    end
+
+    context "when the show_collation option is true with a column without collation" do
+      let(:column) { mock_column("amount", :integer, collation: nil) }
+      let(:options) { AnnotateRb::Options.new({show_collation: true}) }
+      let(:expected_result) { ["not null"] }
+
+      it { is_expected.to match_array(expected_result) }
+    end
+
     context "column defaults in sqlite" do
       # Mocked representations when using the sqlite adapter
       context "with an integer default value of 0" do
