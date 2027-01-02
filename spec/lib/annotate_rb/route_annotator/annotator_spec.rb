@@ -198,6 +198,20 @@ RSpec.describe AnnotateRb::RouteAnnotator::Annotator do
 
               expect($stdout.string).to include(MESSAGE_ANNOTATED)
             end
+
+            context "When the file already contains the Markdown annotation" do
+              let :route_file_content do
+                expected_result
+              end
+
+              it "does not add the annotation again" do
+                expect(File).not_to receive(:open)
+
+                described_class.add_annotations(format_markdown: true)
+
+                expect($stdout.string).to include(MESSAGE_UNCHANGED)
+              end
+            end
           end
 
           context "When the file contains magic comments" do
@@ -668,6 +682,40 @@ RSpec.describe AnnotateRb::RouteAnnotator::Annotator do
       end
 
       it "removes trailing annotation and trim trailing newlines, but leave leading newlines alone" do
+        expect(mock_file).to receive(:puts).with(expected_result).once
+
+        described_class.remove_annotations
+
+        expect($stdout.string).to include(MESSAGE_REMOVED)
+      end
+    end
+
+    context "When trailing Markdown annotation exists" do
+      let :route_file_content do
+        <<~EOS
+          ### Route Map for admins
+          # ## Route Mapping rules
+          # keep this note
+          ActionController::Routing...
+
+          # ## Route Map (Updated 2027-01-02 12:00)
+          #
+          # Prefix | Verb | URI Pattern      | Controller#Action
+          # ------ | ---- | ---------------- | -----------------
+          # users  | GET  | /users(.:format) | users#index
+        EOS
+      end
+
+      let :expected_result do
+        <<~EOS
+          ### Route Map for admins
+          # ## Route Mapping rules
+          # keep this note
+          ActionController::Routing...
+        EOS
+      end
+
+      it "removes the annotation but not similar comments" do
         expect(mock_file).to receive(:puts).with(expected_result).once
 
         described_class.remove_annotations
