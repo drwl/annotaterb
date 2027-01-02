@@ -79,7 +79,7 @@ module AnnotateRb
             mode = :content
             real_content << line unless line.blank?
           elsif mode == :content
-            if /^\s*#\s*== Route.*$/.match?(line)
+            if /^\s*#\s*== Route.*$|^# ## Route Map(?: \(Updated .*\))?$/.match?(line)
               header_position = line_number + 1 # index start's at 0
               mode = :header
             else
