@@ -151,6 +151,55 @@ RSpec.describe AnnotateRb::RouteAnnotator::Annotator do
             end
           end
 
+          context "When some routes have a blank prefix or verb" do
+            let :rake_routes_result do
+              <<~EOS
+                Prefix Verb     URI Pattern                Controller#Action
+                 users GET      /users(.:format)           users#index
+                       POST     /users(.:format)           users#create
+                 books GET      (/:locale)/books(.:format) books#index
+                       M-SEARCH /search(.:format)          books#search
+                                /plain                     Inline handler (Proc/Lambda)
+                  blog          /blog                      Blog::Engine
+
+                Routes for Blog::Engine:
+                Prefix Verb URI Pattern      Controller#Action
+                 posts GET  /posts(.:format) blog/posts#index
+              EOS
+            end
+
+            let :route_file_content do
+              ""
+            end
+
+            let :expected_result do
+              <<~EOS
+
+                # ## Route Map
+                #
+                # Prefix                   | Verb     | URI Pattern                | Controller#Action           
+                # ------------------------ | -------- | -------------------------- | ----------------------------
+                # users                    | GET      | /users(.:format)           | users#index                 
+                #                          | POST     | /users(.:format)           | users#create                
+                # books                    | GET      | (/:locale)/books(.:format) | books#index                 
+                #                          | M-SEARCH | /search(.:format)          | books#search                
+                #                          |          | /plain                     | Inline handler (Proc/Lambda)
+                # blog                     |          | /blog                      | Blog::Engine                
+                # Routes for Blog::Engine: |          |                            |                             
+                # posts                    | GET      | /posts(.:format)           | blog/posts#index            
+              EOS
+            end
+
+            it "keeps the columns aligned in Markdown format" do
+              expect(File).to receive(:open).with(ROUTE_FILE, "wb").and_yield(mock_file).once
+              expect(mock_file).to receive(:puts).with(expected_result).once
+
+              described_class.add_annotations(format_markdown: true)
+
+              expect($stdout.string).to include(MESSAGE_ANNOTATED)
+            end
+          end
+
           context "When the file contains magic comments" do
             MAGIC_COMMENTS.each do |magic_comment|
               describe "magic comment: #{magic_comment.inspect}" do

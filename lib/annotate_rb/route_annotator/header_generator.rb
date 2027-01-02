@@ -5,6 +5,10 @@ module AnnotateRb
       PREFIX_MD = "## Route Map".freeze
       HEADER_ROW = ["Prefix", "Verb", "URI Pattern", "Controller#Action"].freeze
 
+      # The prefix and the verb can be blank, and the last column can contain spaces.
+      # The prefix is matched lazily so that the verb of a route without a prefix is not taken as its prefix.
+      ROUTE_LINE = %r{\A\s*(?:(\S+)\s+)??(?:([A-Z|-]+)\s+)?([/(]\S*)\s*(.*)\z}
+
       class << self
         def generate(options = {})
           new(options, routes_map(options)).generate
@@ -56,18 +60,18 @@ module AnnotateRb
         out << comment
         return out if contents_without_magic_comments.size.zero?
 
-        maxs = [HEADER_ROW.map(&:size)] + contents_without_magic_comments[1..-1].map { |line| line.split.map(&:size) }
-
         if markdown?
-          max = maxs.map(&:max).compact.max
+          rows = markdown_rows(contents_without_magic_comments[1..-1])
+          maxs = [HEADER_ROW, *rows].map { |row| row.map(&:size) }
+          max = maxs.flatten.max
 
           out << comment(content(HEADER_ROW, maxs))
           out << comment(content(["-" * max, "-" * max, "-" * max, "-" * max], maxs))
+          out += rows.map { |row| comment(content(row, maxs)) }
         else
-          out << comment(content(contents_without_magic_comments[0], maxs))
+          out += contents_without_magic_comments.map { |line| comment(line.rstrip) }
         end
 
-        out += contents_without_magic_comments[1..-1].map { |line| comment(content(markdown? ? line.split(" ") : line, maxs)) }
         out << comment(options[:wrapper_close]) if options[:wrapper_close]
 
         out
@@ -85,10 +89,15 @@ module AnnotateRb
         end
       end
 
-      def content(line, maxs)
-        return line.rstrip unless markdown?
+      # Routes of mounted engines come after a blank line, a "Routes for Engine:" title and a repeated header.
+      def markdown_rows(lines)
+        lines
+          .reject { |line| line.blank? || line.split.join(" ") == HEADER_ROW.join(" ") }
+          .map { |line| ROUTE_LINE.match(line)&.captures&.map(&:to_s) || [line.strip, "", "", ""] }
+      end
 
-        line.each_with_index.map { |elem, index| format_line_element(elem, maxs, index) }.join(" | ")
+      def content(row, maxs)
+        row.each_with_index.map { |elem, index| format_line_element(elem, maxs, index) }.join(" | ")
       end
 
       def format_line_element(elem, maxs, index)
